@@ -339,7 +339,7 @@ TrialEvent = Annotated[
 """Union of all trial event types, discriminated by `event_type`."""
 
 
-# mypy cannot yet type an Annotated discriminated union as a TypeAdapter
-# argument (it expects a class), so the ignore is scoped to this one line.
-TRIAL_EVENT_ADAPTER: TypeAdapter[TrialEvent] = TypeAdapter(TrialEvent)  # type: ignore[arg-type]
+# Depending on the Python and mypy versions, mypy may reject an Annotated
+# discriminated union as a TypeAdapter argument; the ignore covers both cases.
+TRIAL_EVENT_ADAPTER: TypeAdapter[TrialEvent] = TypeAdapter(TrialEvent)  # type: ignore[arg-type, unused-ignore]
 """Validates raw dicts or JSON into the right TrialEvent variant."""
