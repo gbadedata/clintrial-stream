@@ -29,7 +29,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from clintrial.domain.identifiers import (
     CorrelationId,
@@ -337,3 +337,9 @@ TrialEvent = Annotated[
     Field(discriminator="event_type"),
 ]
 """Union of all trial event types, discriminated by `event_type`."""
+
+
+# mypy cannot yet type an Annotated discriminated union as a TypeAdapter
+# argument (it expects a class), so the ignore is scoped to this one line.
+TRIAL_EVENT_ADAPTER: TypeAdapter[TrialEvent] = TypeAdapter(TrialEvent)  # type: ignore[arg-type]
+"""Validates raw dicts or JSON into the right TrialEvent variant."""

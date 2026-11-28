@@ -45,7 +45,7 @@ def _make_event(patient: str = "P-12345") -> AdverseEvent:
     )
 
 
-@pytest.fixture()
+@pytest.fixture
 def kinesis_stream() -> Iterator[str]:
     """Provision a fake Kinesis stream via moto and yield its name.
 

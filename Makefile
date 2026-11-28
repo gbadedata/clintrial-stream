@@ -111,11 +111,11 @@ tf-init:  ## Initialize Terraform for the current environment
 	cd $(TF_DIR) && terraform init
 
 .PHONY: tf-plan
-tf-plan:  ## Show what Terraform would change
+tf-plan: lambda-package  ## Show what Terraform would change
 	cd $(TF_DIR) && terraform plan
 
 .PHONY: tf-apply
-tf-apply:  ## Apply Terraform changes (with confirmation prompt)
+tf-apply: lambda-package  ## Apply Terraform changes (with confirmation prompt)
 	cd $(TF_DIR) && terraform apply
 
 .PHONY: tf-destroy
@@ -131,6 +131,24 @@ tf-fmt:  ## Format Terraform files
 .PHONY: tf-validate
 tf-validate:  ## Validate Terraform syntax
 	cd $(TF_DIR) && terraform validate
+
+# -----------------------------------------------------------------------------
+# Lambda packaging
+# -----------------------------------------------------------------------------
+LAMBDA_BUILD_DIR := build/consumer-lambda
+LAMBDA_ZIP       := build/consumer-lambda.zip
+
+.PHONY: lambda-package
+lambda-package:  ## Build the consumer Lambda zip (Linux x86_64 wheels for Python 3.12)
+	rm -rf $(LAMBDA_BUILD_DIR) $(LAMBDA_ZIP)
+	mkdir -p $(LAMBDA_BUILD_DIR)
+	$(VENV_PY) -m pip install --quiet --target $(LAMBDA_BUILD_DIR) \
+		--platform manylinux2014_x86_64 --implementation cp --python-version 3.12 \
+		--only-binary=:all: -r infra/lambda/consumer-requirements.txt
+	cp -r src/clintrial $(LAMBDA_BUILD_DIR)/
+	find $(LAMBDA_BUILD_DIR) -type d -name __pycache__ -prune -exec rm -rf {} +
+	$(VENV_PY) -c "import shutil; shutil.make_archive('build/consumer-lambda', 'zip', '$(LAMBDA_BUILD_DIR)')"
+	@printf "$(BLUE)Built $(LAMBDA_ZIP)$(RESET)\n"
 
 # -----------------------------------------------------------------------------
 # Demo and operations

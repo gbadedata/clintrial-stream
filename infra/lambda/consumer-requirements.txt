@@ -1,0 +1,6 @@
+# Runtime dependencies bundled into the consumer Lambda zip (`make lambda-package`).
+# boto3/botocore are not listed: the AWS Lambda Python 3.12 runtime provides them.
+# Ranges match pyproject.toml.
+pydantic>=2.6,<3.0
+pydantic-settings>=2.2,<3.0
+structlog>=24.1,<26.0

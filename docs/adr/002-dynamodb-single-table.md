@@ -56,3 +56,11 @@ Access pattern catalogue:
 - The schema is implicit - application code is the source of truth for what `PK` and `SK` mean for each item
 - Aggregation queries ("how many adverse events this week across all studies") are awkward - those go to Athena over the S3 cold path, not DynamoDB
 - Onboarding a new engineer to single-table design takes deliberate explanation - it is genuinely counterintuitive coming from a relational background
+
+## Implementation notes
+
+Built in `src/clintrial/persistence/repository.py` and `infra/terraform/modules/dynamodb-table`.
+
+- **Newest first without a reversed timestamp.** Timeline sort keys use a fixed-width UTC timestamp (`2026-05-09T12:00:00.000500Z`), which sorts lexicographically in time order; newest-first is a `Query` with `ScanIndexForward=False`. Fixed width matters: `isoformat()` drops zero microseconds, and string comparison then breaks.
+- **Exactly-once effects.** The canonical event item, both timeline items and the patient profile counters are written in one `TransactWriteItems`, guarded by `attribute_not_exists(PK)` on the canonical item. A replayed event cancels the whole transaction, so counters never double count.
+- **Order-sensitive state only moves forward.** Latest enrolment status and worst adverse-event grade are separate conditional updates (`status_at <= :ts`, `grade < :rank`). They are idempotent on their own, so they are re-applied on duplicates, which repairs state if an earlier attempt failed between the two steps.

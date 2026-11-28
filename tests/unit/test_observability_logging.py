@@ -44,7 +44,7 @@ class TestContextVarIsolation:
     creates a copy that doesn't escape.
     """
 
-    @pytest.mark.asyncio()
+    @pytest.mark.asyncio
     async def test_context_isolated_in_async_task(self) -> None:
         import asyncio
 

@@ -8,11 +8,11 @@
 # This guarantees uniqueness across AWS accounts that contain multiple environments.
 #
 # Modules are added incrementally:
-#   - Step 5.4: Kinesis stream module ✓ (this file)
-#   - Step 5.5: DynamoDB table module
-#   - Step 5.6: S3 audit bucket module
-#   - Step 5.7: Lambda consumer module
-#   - Step 5.8: Cognito module
+#   - Kinesis stream module ✓
+#   - DynamoDB state table module ✓
+#   - Lambda consumer module ✓ (with quarantine bucket and DLQ)
+#   - Firehose to S3 audit archive (planned)
+#   - Cognito and the read API (planned)
 
 # -----------------------------------------------------------------------------
 # Local values (computed once, referenced everywhere)
@@ -63,6 +63,42 @@ module "events_stream" {
   retention_hours           = var.kinesis_retention_hours
   iterator_age_threshold_ms = 60000
   alarm_sns_topic_arn       = aws_sns_topic.alarms.arn
+
+  tags = local.common_tags
+}
+
+# -----------------------------------------------------------------------------
+# DynamoDB single-table state store (ADR-002)
+# -----------------------------------------------------------------------------
+module "state_table" {
+  source = "../../modules/dynamodb-table"
+
+  table_name          = "${local.name_prefix}-state"
+  billing_mode        = var.dynamodb_billing_mode
+  deletion_protection = false
+  alarm_sns_topic_arn = aws_sns_topic.alarms.arn
+
+  tags = local.common_tags
+}
+
+# -----------------------------------------------------------------------------
+# Lambda consumer: Kinesis -> DynamoDB (ADR-004)
+# -----------------------------------------------------------------------------
+# Build the package first with `make lambda-package` (tf-plan and tf-apply in
+# the Makefile do this automatically).
+module "consumer" {
+  source = "../../modules/lambda-consumer"
+
+  function_name              = "${local.name_prefix}-consumer"
+  package_path               = var.consumer_package_path
+  stream_arn                 = module.events_stream.stream_arn
+  stream_consumer_policy_arn = module.events_stream.consumer_policy_arn
+  table_name                 = module.state_table.table_name
+  table_arn                  = module.state_table.table_arn
+  quarantine_bucket_name     = "${local.name_prefix}-quarantine-${data.aws_caller_identity.current.account_id}"
+  force_destroy_quarantine   = true
+  app_env                    = var.environment
+  alarm_sns_topic_arn        = aws_sns_topic.alarms.arn
 
   tags = local.common_tags
 }

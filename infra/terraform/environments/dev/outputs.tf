@@ -62,3 +62,23 @@ output "events_stream_consumer_policy_arn" {
   description = "IAM policy ARN for consumers of the events stream"
   value       = module.events_stream.consumer_policy_arn
 }
+
+output "state_table_name" {
+  description = "DynamoDB state table"
+  value       = module.state_table.table_name
+}
+
+output "consumer_function_name" {
+  description = "Consumer Lambda function"
+  value       = module.consumer.function_name
+}
+
+output "consumer_dlq_url" {
+  description = "Dead-letter queue for batches that exhausted their retries"
+  value       = module.consumer.dlq_url
+}
+
+output "quarantine_bucket" {
+  description = "Bucket holding records the consumer could not process"
+  value       = module.consumer.quarantine_bucket
+}

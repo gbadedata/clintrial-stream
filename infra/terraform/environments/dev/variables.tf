@@ -99,3 +99,9 @@ variable "dynamodb_billing_mode" {
     error_message = "dynamodb_billing_mode must be PAY_PER_REQUEST or PROVISIONED."
   }
 }
+
+variable "consumer_package_path" {
+  description = "Path to the consumer Lambda zip, relative to this directory (built by `make lambda-package`)"
+  type        = string
+  default     = "../../../../build/consumer-lambda.zip"
+}

@@ -10,6 +10,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from clintrial.domain.events import (
+    TRIAL_EVENT_ADAPTER,
     AdverseEvent,
     AdverseEventOutcome,
     AdverseEventSeverity,
@@ -228,7 +229,7 @@ class TestLabResult:
 class TestTrialEventDiscriminator:
     """Verify that TrialEvent dispatches to the right variant by event_type."""
 
-    _adapter: TypeAdapter[TrialEvent] = TypeAdapter(TrialEvent)
+    _adapter: TypeAdapter[TrialEvent] = TRIAL_EVENT_ADAPTER
 
     def test_adverse_event_round_trip(self) -> None:
         original = AdverseEvent(

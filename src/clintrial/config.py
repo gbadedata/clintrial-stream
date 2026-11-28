@@ -77,8 +77,12 @@ class Settings(BaseSettings):
     # DynamoDB
     # -------------------------------------------------------------------------
     dynamodb_table_name: str = Field(
-        default="clintrial-state-dev",
+        default="clintrial-stream-dev-state",
         description="DynamoDB table holding patient and event state",
+    )
+    quarantine_bucket: str = Field(
+        default="clintrial-stream-dev-quarantine",
+        description="S3 bucket for Kinesis records the consumer cannot process",
     )
 
     # -------------------------------------------------------------------------
