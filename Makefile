@@ -144,7 +144,7 @@ demo:  ## Run end-to-end demo (provision, produce, observe, query)
 
 .PHONY: producer
 producer:  ## Run synthetic event producer (EVENTS=N RATE=eps)
-	$(VENV_PY) -m clintrial.producer.cli --total-events $(EVENTS) --rate $(RATE)
+	$(VENV_PY) -m clintrial.producer.cli --total $(EVENTS) --rate $(RATE)
 
 .PHONY: api
 api:  ## Run Flask API locally
